@@ -1,0 +1,19 @@
+{
+  "name": "spikescore-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpikeScore BFF — proxies vlrggapi and sends Web Push notifications",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "gen-vapid": "node scripts/gen-vapid.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "web-push": "^3.6.7"
+  }
+}

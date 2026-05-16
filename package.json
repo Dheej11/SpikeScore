@@ -1,0 +1,15 @@
+{
+  "name": "spikescore",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w spikescore-api\" \"npm run dev -w spikescore-web\"",
+    "build": "npm run build -w spikescore-web",
+    "start": "npm run start -w spikescore-api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
