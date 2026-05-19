@@ -1,28 +1,35 @@
-export interface LiveMatch {
-  matchKey: string;
-  team1: string;
-  team2: string;
-  team1Score: string;
-  team2Score: string;
-  map: string;
-  mapNumber: string;
-  status: string;
-  event: string;
-  series: string;
-  team1Logo: string;
-  team2Logo: string;
-  url: string;
+export type MatchStatus = "live" | "upcoming" | "completed" | "unknown";
+
+export interface TeamSummary {
+  id: string | null;
+  name: string;
+  tag: string | null;
+  logoUrl: string | null;
+  region: string | null;
+  country: string | null;
 }
 
-export interface UpcomingMatch {
-  matchKey: string;
-  team1: string;
-  team2: string;
-  eta: string;
-  unixTimestamp: number | null;
-  event: string;
-  series: string;
-  url: string;
+export interface MatchSummary {
+  id: string | null;
+  status: MatchStatus;
+  event: string | null;
+  tournament: string | null;
+  stage: string | null;
+  startsAt: string | null;
+  vodUrl: string | null;
+  sourceUrl: string | null;
+  teams: [TeamSummary, TeamSummary] | TeamSummary[];
+  score: {
+    team1: number | null;
+    team2: number | null;
+  };
+  maps: Array<{
+    name: string | null;
+    score: {
+      team1: number | null;
+      team2: number | null;
+    };
+  }>;
 }
 
 export interface FavoriteTeam {

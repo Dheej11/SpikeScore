@@ -1,9 +1,7 @@
-import type { LiveMatch, UpcomingMatch } from "../types";
-
-type Match = LiveMatch | UpcomingMatch;
+import type { MatchSummary } from "../types";
 
 export function MatchCard(props: {
-  match: Match;
+  match: MatchSummary;
   variant: "live" | "upcoming";
   highlight?: boolean;
   notifyOn?: boolean;
@@ -24,7 +22,12 @@ export function MatchCard(props: {
   } = props;
 
   const isLive = variant === "live";
-  const lm = match as LiveMatch;
+  
+  // Try to find current map name
+  const currentMap = match.maps && match.maps.length > 0 ? match.maps[match.maps.length - 1].name : null;
+
+  const team1 = match.teams?.[0];
+  const team2 = match.teams?.[1];
 
   return (
     <article
@@ -33,8 +36,8 @@ export function MatchCard(props: {
       <div className="card__top">
         <div className="card__meta">
           <span className="pill">{match.event || "Event TBA"}</span>
-          {isLive && lm.map ? (
-            <span className="pill pill--map">{lm.map}</span>
+          {isLive && currentMap ? (
+            <span className="pill pill--map">{currentMap}</span>
           ) : null}
           {!isLive && countdown ? (
             <span className="pill pill--time">{countdown}</span>
@@ -51,26 +54,26 @@ export function MatchCard(props: {
           </button>
         ) : null}
       </div>
-      <div className="card__series">{match.series}</div>
+      <div className="card__series">{match.tournament}</div>
       <div className="card__teams">
         <TeamSide
-          name={match.team1}
-          logo={isLive ? lm.team1Logo : undefined}
-          score={isLive ? lm.team1Score : undefined}
+          name={team1?.name || "TBD"}
+          logo={team1?.logoUrl || undefined}
+          score={isLive ? match.score?.team1?.toString() : undefined}
           favoriteTeamNames={favoriteTeamNames}
           onStar={onToggleFavoriteTeam}
         />
         <div className="vs">vs</div>
         <TeamSide
-          name={match.team2}
-          logo={isLive ? lm.team2Logo : undefined}
-          score={isLive ? lm.team2Score : undefined}
+          name={team2?.name || "TBD"}
+          logo={team2?.logoUrl || undefined}
+          score={isLive ? match.score?.team2?.toString() : undefined}
           favoriteTeamNames={favoriteTeamNames}
           onStar={onToggleFavoriteTeam}
         />
       </div>
-      {match.url ? (
-        <a className="card__link" href={match.url} target="_blank" rel="noreferrer">
+      {match.sourceUrl ? (
+        <a className="card__link" href={match.sourceUrl} target="_blank" rel="noreferrer">
           Open on VLR ↗
         </a>
       ) : null}

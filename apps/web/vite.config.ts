@@ -39,7 +39,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:4000",
+        target: "https://spikescore-backend-production-3a20.up.railway.app",
         changeOrigin: true,
       },
     },

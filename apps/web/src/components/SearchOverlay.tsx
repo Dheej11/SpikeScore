@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { fetchJson } from "../lib/api";
-import type { FavoriteTeam, SearchTeam } from "../types";
+import type { FavoriteTeam, TeamSummary } from "../types";
 
 export function SearchOverlay(props: {
   open: boolean;
   onClose: () => void;
   onAddFavorite: (t: FavoriteTeam) => void;
-  isAlreadyFavorite: (team: SearchTeam) => boolean;
+  isAlreadyFavorite: (team: FavoriteTeam) => boolean;
 }) {
   const { open, onClose, onAddFavorite, isAlreadyFavorite } = props;
   const [q, setQ] = useState("");
-  const [teams, setTeams] = useState<SearchTeam[]>([]);
+  const [teams, setTeams] = useState<TeamSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -24,8 +24,18 @@ export function SearchOverlay(props: {
     setLoading(true);
     setErr(null);
     const id = window.setTimeout(() => {
-      fetchJson<{ teams: SearchTeam[] }>(`/api/search?q=${encodeURIComponent(t)}`)
-        .then((r) => setTeams(r.teams || []))
+      fetchJson<{ data: { teams: any[] } }>(`/api/v1/search?q=${encodeURIComponent(t)}`)
+        .then((r) => {
+          const rawTeams = r.data?.teams || [];
+          setTeams(rawTeams.map(t => ({
+            id: t.vlrId || t.id,
+            name: t.name,
+            tag: t.tag,
+            logoUrl: t.logoUrl,
+            region: t.region,
+            country: t.country
+          })));
+        })
         .catch((e) => setErr(e instanceof Error ? e.message : "Search failed"))
         .finally(() => setLoading(false));
     }, 280);
@@ -54,28 +64,32 @@ export function SearchOverlay(props: {
         {loading ? <p className="muted">Searching…</p> : null}
         {err ? <p className="err">{err}</p> : null}
         <ul className="search-list">
-          {teams.map((team) => (
-            <li key={team.id} className="search-list__row">
-              {team.img ? <img src={team.img} alt="" className="search-list__img" /> : null}
-              <div>
-                <div className="search-list__name">{team.name}</div>
-                {team.description ? (
-                  <div className="search-list__desc">{team.description}</div>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                className="btn btn--sm"
-                disabled={isAlreadyFavorite(team)}
-                onClick={() => {
-                  onAddFavorite({ id: team.id, name: team.name });
-                  onClose();
-                }}
-              >
-                {isAlreadyFavorite(team) ? "Added" : "Add"}
-              </button>
-            </li>
-          ))}
+          {teams.map((team) => {
+            // we use team.id (which is vlrId) to add to favorites
+            const favTeam: FavoriteTeam = { id: team.id || "", name: team.name };
+            return (
+              <li key={team.id || team.name} className="search-list__row">
+                {team.logoUrl ? <img src={team.logoUrl} alt="" className="search-list__img" /> : null}
+                <div>
+                  <div className="search-list__name">{team.name} {team.tag ? `[${team.tag}]` : ""}</div>
+                  {team.region ? (
+                    <div className="search-list__desc">{team.region}</div>
+                  ) : null}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  disabled={isAlreadyFavorite(favTeam)}
+                  onClick={() => {
+                    onAddFavorite(favTeam);
+                    onClose();
+                  }}
+                >
+                  {isAlreadyFavorite(favTeam) ? "Added" : "Add"}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

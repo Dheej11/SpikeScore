@@ -1,18 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchJson } from "../lib/api";
-import type { LiveMatch, UpcomingMatch } from "../types";
+import type { MatchSummary } from "../types";
 
-interface LiveRes {
-  matches: LiveMatch[];
-}
-
-interface UpcomingRes {
-  matches: UpcomingMatch[];
+interface MatchRes {
+  data: MatchSummary[];
+  meta?: any;
 }
 
 export function useMatches(pollMs = 15000) {
-  const [live, setLive] = useState<LiveMatch[]>([]);
-  const [upcoming, setUpcoming] = useState<UpcomingMatch[]>([]);
+  const [live, setLive] = useState<MatchSummary[]>([]);
+  const [upcoming, setUpcoming] = useState<MatchSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshedAt, setRefreshedAt] = useState<number | null>(null);
@@ -21,11 +18,11 @@ export function useMatches(pollMs = 15000) {
     try {
       setError(null);
       const [l, u] = await Promise.all([
-        fetchJson<LiveRes>("/api/matches/live"),
-        fetchJson<UpcomingRes>("/api/matches/upcoming"),
+        fetchJson<MatchRes>("/api/v1/matches/live"),
+        fetchJson<MatchRes>("/api/v1/matches/upcoming"),
       ]);
-      setLive(l.matches || []);
-      setUpcoming(u.matches || []);
+      setLive(l.data || []);
+      setUpcoming(u.data || []);
       setRefreshedAt(Date.now());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to load");

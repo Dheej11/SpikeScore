@@ -1,16 +1,16 @@
-import type { LiveMatch, UpcomingMatch } from "../types";
+import type { MatchSummary } from "../types";
 
 function norm(s: string) {
   return s.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 export function matchTouchesFavorite(
-  m: LiveMatch | UpcomingMatch,
+  m: MatchSummary,
   favoriteNames: string[]
 ): boolean {
   const f = favoriteNames.map(norm).filter(Boolean);
-  const a = norm(m.team1);
-  const b = norm(m.team2);
+  const a = norm(m.teams?.[0]?.name || "");
+  const b = norm(m.teams?.[1]?.name || "");
   for (const x of f) {
     if (!x) continue;
     if (a === x || b === x || a.includes(x) || b.includes(x) || x.includes(a) || x.includes(b))
@@ -19,9 +19,11 @@ export function matchTouchesFavorite(
   return false;
 }
 
-export function formatCountdown(unix: number | null): string | null {
-  if (unix == null || unix <= 0) return null;
-  const ms = unix * 1000 - Date.now();
+export function formatCountdown(startsAt: string | null): string | null {
+  if (!startsAt) return null;
+  const d = new Date(startsAt).getTime();
+  if (isNaN(d)) return null;
+  const ms = d - Date.now();
   if (ms <= 0) return "Starting";
   const m = Math.floor(ms / 60000);
   const h = Math.floor(m / 60);

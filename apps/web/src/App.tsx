@@ -104,12 +104,12 @@ export default function App() {
             ) : null}
             {live.map((m) => (
               <MatchCard
-                key={m.matchKey}
+                key={m.id || Math.random().toString()}
                 match={m}
                 variant="live"
                 highlight={matchTouchesFavorite(m, favoriteNames)}
-                notifyOn={hasMatchSub(m.matchKey)}
-                onToggleNotify={() => toggleMatchSub(m.matchKey)}
+                notifyOn={hasMatchSub(m.id || "")}
+                onToggleNotify={() => toggleMatchSub(m.id || "")}
                 favoriteTeamNames={favoriteNames}
                 onToggleFavoriteTeam={toggleFavoriteByName}
               />
@@ -130,15 +130,15 @@ export default function App() {
             ) : null}
             {upcoming.map((m) => (
               <MatchCard
-                key={m.matchKey}
+                key={m.id || Math.random().toString()}
                 match={m}
                 variant="upcoming"
                 highlight={matchTouchesFavorite(m, favoriteNames)}
-                notifyOn={hasMatchSub(m.matchKey)}
-                onToggleNotify={() => toggleMatchSub(m.matchKey)}
+                notifyOn={hasMatchSub(m.id || "")}
+                onToggleNotify={() => toggleMatchSub(m.id || "")}
                 favoriteTeamNames={favoriteNames}
                 onToggleFavoriteTeam={toggleFavoriteByName}
-                countdown={formatCountdown(m.unixTimestamp)}
+                countdown={formatCountdown(m.startsAt)}
               />
             ))}
           </>
@@ -177,12 +177,12 @@ export default function App() {
             ) : null}
             {favLive.map((m) => (
               <MatchCard
-                key={m.matchKey}
+                key={m.id || Math.random().toString()}
                 match={m}
                 variant="live"
                 highlight
-                notifyOn={hasMatchSub(m.matchKey)}
-                onToggleNotify={() => toggleMatchSub(m.matchKey)}
+                notifyOn={hasMatchSub(m.id || "")}
+                onToggleNotify={() => toggleMatchSub(m.id || "")}
                 favoriteTeamNames={favoriteNames}
                 onToggleFavoriteTeam={toggleFavoriteByName}
               />
@@ -195,15 +195,15 @@ export default function App() {
             ) : null}
             {favUpcoming.map((m) => (
               <MatchCard
-                key={m.matchKey}
+                key={m.id || Math.random().toString()}
                 match={m}
                 variant="upcoming"
                 highlight
-                notifyOn={hasMatchSub(m.matchKey)}
-                onToggleNotify={() => toggleMatchSub(m.matchKey)}
+                notifyOn={hasMatchSub(m.id || "")}
+                onToggleNotify={() => toggleMatchSub(m.id || "")}
                 favoriteTeamNames={favoriteNames}
                 onToggleFavoriteTeam={toggleFavoriteByName}
-                countdown={formatCountdown(m.unixTimestamp)}
+                countdown={formatCountdown(m.startsAt)}
               />
             ))}
           </>
